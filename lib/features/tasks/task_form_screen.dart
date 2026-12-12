@@ -13,6 +13,8 @@ import '../../data/garden_store.dart';
 import '../../models/garden_task.dart';
 import 'notification_screens.dart';
 import 'task_detail_screen.dart';
+import 'package:provider/provider.dart';
+import '../../core/utils/validators.dart';
 
 /// Форма завдання: створення (FR-28) і редагування (FR-30)
 /// з вбудованим налаштуванням нагадування (FR-34).
@@ -33,7 +35,8 @@ class TaskFormScreen extends StatefulWidget {
 }
 
 class _TaskFormScreenState extends State<TaskFormScreen> {
-  final _store = GardenStore.instance;
+  final _formKey = GlobalKey<FormState>();
+  GardenStore get _store => context.read<GardenStore>();
 
   late final TextEditingController _titleController =
       TextEditingController(text: widget.task?.title ?? '');
@@ -147,10 +150,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     return saveWithout == true ? false : null;
   }
 
-  Future<void> _onSavePressed() async {
-    final title = _titleController.text.trim().isEmpty
-        ? 'Нове завдання'
-        : _titleController.text.trim();
+    Future<void> _onSavePressed() async {
+      if (!_formKey.currentState!.validate()) return;
+    final title = _titleController.text.trim();
     final description = _descriptionController.text.trim();
 
     DateTime? reminderAt;
@@ -172,15 +174,16 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     }
 
     if (_isEdit) {
-      final task = widget.task!;
-      task.title = title;
-      task.type = _type;
-      task.date = _date;
-      task.plotId = _plotId;
-      task.plantId = _validPlantId;
-      task.description = description;
-      task.reminderAt = reminderAt;
-      _store.refresh();
+      _store.updateTask(
+        widget.task!,
+        title: title,
+        type: _type,
+        date: _date,
+        plotId: _plotId,
+        plantId: _validPlantId,
+        description: description,
+        reminderAt: reminderAt,
+      );
 
       final messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop();
@@ -230,10 +233,15 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ? '${widget.task!.title} · зміни ще не збережено'
               : '* Обов’язкові поля',
         ),
-        AppTextField(
-          label: 'Назва *',
-          hint: 'Наприклад, Полити томати',
-          controller: _titleController,
+        Form(
+          key: _formKey,
+          child: AppTextField(
+            label: 'Назва *',
+            hint: 'Наприклад, Полити томати',
+            controller: _titleController,
+            validator: (v) =>
+                Validators.required(v?.trim(), message: 'Вкажіть назву завдання'),
+          ),
         ),
         const SizedBox(height: 14),
         AppDropdownField<TaskType>(

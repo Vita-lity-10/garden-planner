@@ -9,6 +9,8 @@ import '../../core/widgets/secondary_button.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../data/repositories/auth_repository.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -23,31 +25,28 @@ class ForgotPasswordScreen extends StatefulWidget {
 
     final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-  bool _isLoading = false;
-  String? _error;
+  
 
   @override
   void dispose() {
     _emailController.dispose();
     super.dispose();
   }
+    @override
+  void initState() {
+    super.initState();
+    context.read<AuthProvider>().resetError();
+  }
 
   Future<void> _onSendPressed() async {
-    if (_isLoading) return;
     if (!_formKey.currentState!.validate()) return;
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-    try {
-      await authRepository.sendPasswordReset(email: _emailController.text);
-      if (mounted) setState(() => _isRequestSent = true);
-    } on AuthException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    final ok = await context
+        .read<AuthProvider>()
+        .sendPasswordReset(email: _emailController.text);
+    if (ok && mounted) setState(() => _isRequestSent = true);
   }
+
+
 
   Widget _bigIcon(IconData icon) {
     return Center(
@@ -65,6 +64,7 @@ class ForgotPasswordScreen extends StatefulWidget {
   }
 
   List<Widget> _buildForm() {
+    final auth = context.watch<AuthProvider>();
     return [
       _bigIcon(Icons.mail_outline),
       const SizedBox(height: 18),
@@ -93,14 +93,14 @@ class ForgotPasswordScreen extends StatefulWidget {
           validator: Validators.email,
         ),
       ),
-      if (_error != null) ...[
+      if (auth.error != null) ...[
         const SizedBox(height: 14),
-        InfoBanner(type: BannerType.error, message: _error!),
+        InfoBanner(type: BannerType.error, message: auth.error!),
       ],
       const SizedBox(height: 16),
       PrimaryButton(
-        text: _isLoading ? 'Надсилаємо…' : 'Надіслати інструкцію',
-        onPressed: _isLoading ? null : _onSendPressed,
+        text: auth.isLoading ? 'Надсилаємо…' : 'Надіслати інструкцію',
+        onPressed: auth.isLoading ? null : _onSendPressed,
       ),
       const SizedBox(height: 12),
       SecondaryButton(

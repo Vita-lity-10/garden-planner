@@ -15,8 +15,10 @@ import '../plots/plot_form_screen.dart';
 import '../tasks/task_filter.dart';
 import '../tasks/task_list_item.dart';
 import '../tasks/tasks_screen.dart';
+import 'package:provider/provider.dart';
+import '../../core/widgets/async_states.dart';
 
-/// Головний екран (FR-13, FR-14): зведення саду та завдання на сьогодні.
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -29,12 +31,18 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = GardenStore.instance;
-
-    // ListenableBuilder перемальовує екран, коли store.refresh() повідомляє про зміни.
-    return ListenableBuilder(
-      listenable: store,
-      builder: (context, _) {
+    return Consumer<GardenStore>(
+      builder: (context, store, _) {
+        if (store.isLoading) {
+          return AppScaffold(children: const [LoadingView()]);
+        }
+        if (store.loadError != null) {
+          return AppScaffold(
+            children: [
+              ErrorView(message: store.loadError!, onRetry: store.loadData),
+            ],
+          );
+        }
         return AppScaffold(
           children: store.plots.isEmpty
               ? _buildFirstRun(context, store)

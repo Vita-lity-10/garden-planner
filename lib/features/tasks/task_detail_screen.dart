@@ -15,6 +15,7 @@ import '../../data/garden_store.dart';
 import '../../models/garden_task.dart';
 import 'history_screen.dart';
 import 'task_form_screen.dart';
+import 'package:provider/provider.dart';
 
 /// Деталі завдання (FR-29) з діями залежно від статусу (FR-30, FR-31, FR-32).
 class TaskDetailScreen extends StatefulWidget {
@@ -28,7 +29,7 @@ class TaskDetailScreen extends StatefulWidget {
 }
 
 class _TaskDetailScreenState extends State<TaskDetailScreen> {
-  final _store = GardenStore.instance;
+  GardenStore get _store => context.read<GardenStore>();
   late String? _banner = widget.banner;
 
   void _complete(GardenTask task) {
@@ -88,9 +89,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _store,
-      builder: (context, _) {
+    return Consumer<GardenStore>(
+       builder: (context, store, _) {
         final task = _store.taskById(widget.taskId);
         if (task == null) return const SizedBox.shrink(); // вже видалено
 

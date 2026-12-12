@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Поле, яке виглядає як текстове, але відкриває вибір (дата, час, список).
+/// Поле з вибором дати/часу
 class AppPickerField extends StatelessWidget {
   const AppPickerField({
     super.key,
@@ -17,7 +17,7 @@ class AppPickerField extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final String? valueText; // вибране значення
-  final String? hint; // підказка, поки нічого не вибрано
+  final String? hint; 
   final IconData icon;
   final String? helper;
 

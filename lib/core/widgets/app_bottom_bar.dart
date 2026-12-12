@@ -24,7 +24,7 @@ class AppBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.greenLight, // колір заливає й смугу під системними кнопками
+      color: AppColors.greenLight, 
       child: SafeArea(
         top: false,
         child: SizedBox(
@@ -67,7 +67,7 @@ class _BarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Активний розділ рожевий, решта темні, як на макеті.
+    // Активний розділ рожевий, решта темні
     final color = selected ? AppColors.error : AppColors.textDark;
 
     return InkWell(

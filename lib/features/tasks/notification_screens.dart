@@ -9,6 +9,7 @@ import '../../core/widgets/page_header.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
 import '../../data/garden_store.dart';
+import 'package:provider/provider.dart';
 
 /// Запит дозволу на сповіщення (FR-35). Повертає true, якщо користувач дозволив.
 /// Це заглушка: справжній системний запит буде додано разом із сповіщеннями.
@@ -102,7 +103,7 @@ class NotificationDeniedScreen extends StatelessWidget {
           text: 'Відкрити налаштування',
           onPressed: () {
             // Імітація: ніби користувач увімкнув сповіщення в налаштуваннях.
-            GardenStore.instance.notificationsAllowed = true;
+            context.read<GardenStore>().notificationsAllowed = true;
             final messenger = ScaffoldMessenger.of(context);
             Navigator.of(context).pop(false);
             messenger.showSnackBar(

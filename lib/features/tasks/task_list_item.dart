@@ -4,6 +4,7 @@ import '../../core/widgets/task_card.dart';
 import '../../data/garden_store.dart';
 import '../../models/garden_task.dart';
 import 'task_detail_screen.dart';
+import 'package:provider/provider.dart';
 
 /// Картка завдання, яка сама знаходить назви ділянки й рослини,
 /// відкриває деталі й вміє позначати завдання виконаним.
@@ -19,7 +20,7 @@ class TaskListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = GardenStore.instance;
+    final store = context.watch<GardenStore>();
     final plot = store.plotById(task.plotId);
     final plant = task.plantId == null ? null : store.plantById(task.plantId!);
 

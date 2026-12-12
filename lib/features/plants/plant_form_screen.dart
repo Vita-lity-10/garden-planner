@@ -11,6 +11,8 @@ import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
 import '../../data/garden_store.dart';
 import '../../models/plant.dart';
+import 'package:provider/provider.dart';
+import '../../core/utils/validators.dart';
 
 /// Форма рослини: створення (FR-21) і редагування з переміщенням (FR-23).
 /// Після збереження редагування повертає текст повідомлення (або null).
@@ -25,7 +27,8 @@ class PlantFormScreen extends StatefulWidget {
 }
 
 class _PlantFormScreenState extends State<PlantFormScreen> {
-  final _store = GardenStore.instance;
+  final _formKey = GlobalKey<FormState>();
+  GardenStore get _store => context.read<GardenStore>();
 
   late final TextEditingController _nameController =
       TextEditingController(text: widget.plant?.name ?? '');
@@ -62,9 +65,8 @@ class _PlantFormScreenState extends State<PlantFormScreen> {
   }
 
   void _onSavePressed() {
-    final name = _nameController.text.trim().isEmpty
-        ? 'Нова рослина'
-        : _nameController.text.trim();
+    if (!_formKey.currentState!.validate()) return;
+    final name = _nameController.text.trim();
     final type = _typeController.text.trim();
     final notes = _notesController.text.trim();
 
@@ -73,18 +75,19 @@ class _PlantFormScreenState extends State<PlantFormScreen> {
       final oldPlotName = _store.plotById(plant.plotId)?.name ?? '';
       final newPlotName = _store.plotById(_plotId!)?.name ?? '';
 
-      plant.name = name;
-      plant.type = type;
-      plant.notes = notes;
-      plant.plantedDate = _plantedDate;
+      _store.updatePlant(
+        plant,
+        name: name,
+        type: type,
+        notes: notes,
+        plantedDate: _plantedDate,
+      );
 
       String message = 'Зміни збережено.';
       if (_isMoving) {
         final moved = _store.movePlant(plant, _plotId!);
         message = 'Зміни збережено. $name переміщено: '
             '$oldPlotName → $newPlotName. Перенесено завдань: $moved.';
-      } else {
-        _store.refresh();
       }
       Navigator.of(context).pop(message);
     } else {
@@ -127,10 +130,15 @@ class _PlantFormScreenState extends State<PlantFormScreen> {
           style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
         ),
         const SizedBox(height: 14),
-        AppTextField(
-          label: 'Назва *',
-          hint: 'Наприклад, Томат Черрі',
-          controller: _nameController,
+        Form(
+          key: _formKey,
+          child: AppTextField(
+            label: 'Назва *',
+            hint: 'Наприклад, Томат Черрі',
+            controller: _nameController,
+            validator: (v) =>
+                Validators.required(v?.trim(), message: 'Вкажіть назву рослини'),
+          ),
         ),
         const SizedBox(height: 14),
         AppDropdownField<String>(

@@ -15,6 +15,7 @@ import '../../models/plot.dart';
 import '../plants/plant_detail_screen.dart';
 import '../tasks/tasks_screen.dart';
 import 'plot_form_screen.dart';
+import 'package:provider/provider.dart';
 
 /// Деталі ділянки (FR-17) з переходами до завдань, редагування й видалення.
 class PlotDetailScreen extends StatelessWidget {
@@ -23,7 +24,7 @@ class PlotDetailScreen extends StatelessWidget {
   final String plotId;
 
   Future<void> _delete(BuildContext context, Plot plot) async {
-    final store = GardenStore.instance;
+    final store = context.read<GardenStore>();
     final plants = store.plantsOfPlot(plot.id);
 
     final confirmed = await showConfirmSheet(
@@ -52,11 +53,8 @@ class PlotDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = GardenStore.instance;
-
-    return ListenableBuilder(
-      listenable: store,
-      builder: (context, _) {
+    return Consumer<GardenStore>(
+      builder: (context, store, _) {
         final plot = store.plotById(plotId);
         if (plot == null) return const SizedBox.shrink(); // вже видалено
 

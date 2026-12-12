@@ -23,6 +23,28 @@ class GardenStore extends ChangeNotifier {
   bool showWelcome = false; // банер після реєстрації
   bool? notificationsAllowed; // null — ще не питали
 
+
+    // ---- Стан завантаження списків (3.3) ----
+  bool isLoading = false;
+  String? loadError;
+
+  /// Імітація асинхронного завантаження (пізніше тут буде Cloud Firestore).
+  Future<void> loadData() async {
+    if (isLoading) return;
+    isLoading = true;
+    loadError = null;
+    notifyListeners(); // екрани покажуть індикатор завантаження
+    try {
+      await Future.delayed(const Duration(milliseconds: 800));
+      _fillDemoGarden();
+    } catch (e) {
+      loadError = 'Не вдалося завантажити дані. Спробуйте ще раз.';
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
   // ---- Дані саду ----
   final List<Plot> plots = [];
   final List<Plant> plants = [];
@@ -100,6 +122,20 @@ class GardenStore extends ChangeNotifier {
     notifyListeners();
   }
 
+   void updatePlot(
+    Plot plot, {
+    required String name,
+    required String type,
+    double? area,
+    required String description,
+  }) {
+    plot.name = name;
+    plot.type = type;
+    plot.area = area;
+    plot.description = description;
+    notifyListeners();
+  }
+
   /// Видаляє ділянку разом з рослинами та завданнями.
   void deletePlot(String id) {
     plots.removeWhere((plot) => plot.id == id);
@@ -113,6 +149,21 @@ class GardenStore extends ChangeNotifier {
     plants.add(plant);
     notifyListeners();
   }
+
+    void updatePlant(
+    Plant plant, {
+    required String name,
+    required String type,
+    required String notes,
+    DateTime? plantedDate,
+  }) {
+    plant.name = name;
+    plant.type = type;
+    plant.notes = notes;
+    plant.plantedDate = plantedDate;
+    notifyListeners();
+  }
+
 
   /// Переміщує рослину. Невиконані завдання йдуть разом з нею,
   /// виконані залишаються на старій ділянці. Повертає кількість перенесених.
@@ -141,6 +192,26 @@ class GardenStore extends ChangeNotifier {
   // ---- Завдання ----
   void addTask(GardenTask task) {
     tasks.add(task);
+    notifyListeners();
+  }
+
+    void updateTask(
+    GardenTask task, {
+    required String title,
+    required TaskType type,
+    required DateTime date,
+    required String plotId,
+    String? plantId,
+    required String description,
+    DateTime? reminderAt,
+  }) {
+    task.title = title;
+    task.type = type;
+    task.date = date;
+    task.plotId = plotId;
+    task.plantId = plantId;
+    task.description = description;
+    task.reminderAt = reminderAt;
     notifyListeners();
   }
 
@@ -179,8 +250,13 @@ class GardenStore extends ChangeNotifier {
     userEmail = 'mariia.koval@example.com';
     photoUrl = null;
     showWelcome = false;
+    _fillDemoGarden();
+    notifyListeners();
+  }
 
-    plots
+
+  void _fillDemoGarden() {
+       plots
       ..clear()
       ..addAll([
         Plot(
@@ -276,6 +352,7 @@ class GardenStore extends ChangeNotifier {
         ),
       ]);
 
-    notifyListeners();
   }
+
+
 }

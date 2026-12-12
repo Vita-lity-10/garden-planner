@@ -16,6 +16,7 @@ import '../tasks/history_screen.dart';
 import '../tasks/task_list_item.dart';
 import '../tasks/tasks_screen.dart';
 import 'plant_form_screen.dart';
+import 'package:provider/provider.dart';
 
 /// Деталі рослини (FR-22).
 class PlantDetailScreen extends StatefulWidget {
@@ -28,7 +29,7 @@ class PlantDetailScreen extends StatefulWidget {
 }
 
 class _PlantDetailScreenState extends State<PlantDetailScreen> {
-  final _store = GardenStore.instance;
+  GardenStore get _store => context.read<GardenStore>();
   String? _banner; // повідомлення після збереження змін
 
   Future<void> _edit(Plant plant) async {
@@ -64,9 +65,8 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _store,
-      builder: (context, _) {
+    return Consumer<GardenStore>(
+      builder: (context, store, _) {
         final plant = _store.plantById(widget.plantId);
         if (plant == null) return const SizedBox.shrink(); // вже видалено
 

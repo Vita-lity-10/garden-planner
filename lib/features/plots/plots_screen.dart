@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/app_scaffold.dart';
+import '../../core/widgets/async_states.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/plot_card.dart';
@@ -11,7 +13,7 @@ import '../../data/garden_store.dart';
 import 'plot_detail_screen.dart';
 import 'plot_form_screen.dart';
 
-/// Список ділянок (FR-15).
+/// Список ділянок (FR-15): стан бере з GardenStore через Consumer.
 class PlotsScreen extends StatelessWidget {
   const PlotsScreen({super.key});
 
@@ -33,11 +35,21 @@ class PlotsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = GardenStore.instance;
-
-    return ListenableBuilder(
-      listenable: store,
-      builder: (context, _) {
+    return Consumer<GardenStore>(
+      builder: (context, store, _) {
+        // 1. Завантаження
+        if (store.isLoading) {
+          return AppScaffold(children: const [LoadingView()]);
+        }
+        // 2. Помилка
+        if (store.loadError != null) {
+          return AppScaffold(
+            children: [
+              ErrorView(message: store.loadError!, onRetry: store.loadData),
+            ],
+          );
+        }
+        // 3. Дані
         return AppScaffold(
           children: [
             PageHeader(title: 'Мої ділянки', subtitle: _subtitle(store)),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
+import '../../core/utils/validators.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/page_header.dart';
@@ -22,7 +24,10 @@ class PlotFormScreen extends StatefulWidget {
 }
 
 class _PlotFormScreenState extends State<PlotFormScreen> {
-  final _store = GardenStore.instance;
+  final _formKey = GlobalKey<FormState>();
+
+  // read(): отримуємо стор без підписки (форма лише викликає його методи).
+  GardenStore get _store => context.read<GardenStore>();
 
   late final TextEditingController _nameController =
       TextEditingController(text: widget.plot?.name ?? '');
@@ -45,22 +50,31 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
     super.dispose();
   }
 
+  String? _validateArea(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return null; // поле необов'язкове
+    final number = double.tryParse(text.replaceAll(',', '.'));
+    if (number == null || number <= 0) return 'Введіть додатне число';
+    return null;
+  }
+
   void _onSavePressed() {
-    final name = _nameController.text.trim().isEmpty
-        ? 'Нова ділянка'
-        : _nameController.text.trim();
+    if (!_formKey.currentState!.validate()) return;
+
+    final name = _nameController.text.trim();
     final type = _typeController.text.trim();
     final area = double.tryParse(_areaController.text.replaceAll(',', '.'));
     final description = _descriptionController.text.trim();
 
     final String message;
     if (_isEdit) {
-      final plot = widget.plot!;
-      plot.name = name;
-      plot.type = type;
-      plot.area = area;
-      plot.description = description;
-      _store.refresh();
+      _store.updatePlot(
+        widget.plot!,
+        name: name,
+        type: type,
+        area: area,
+        description: description,
+      );
       message = 'Зміни збережено';
     } else {
       _store.addPlot(
@@ -96,31 +110,44 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
           style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
         ),
         const SizedBox(height: 14),
-        AppTextField(
-          label: 'Назва *',
-          hint: 'Назвіть вашу ділянку',
-          controller: _nameController,
-        ),
-        const SizedBox(height: 14),
-        AppTextField(
-          label: 'Тип · необов’язково',
-          hint: 'Наприклад, Город',
-          controller: _typeController,
-        ),
-        const SizedBox(height: 14),
-        AppTextField(
-          label: 'Площа, м² · необов’язково',
-          hint: 'Наприклад, 12',
-          controller: _areaController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        const SizedBox(height: 14),
-        AppTextField(
-          label: 'Опис · необов’язково',
-          hint: 'Особливості вашої ділянки',
-          controller: _descriptionController,
-          maxLines: 3,
-          textInputAction: TextInputAction.done,
+        Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              AppTextField(
+                label: 'Назва *',
+                hint: 'Назвіть вашу ділянку',
+                controller: _nameController,
+                validator: (v) => Validators.required(
+                  v?.trim(),
+                  message: 'Вкажіть назву ділянки',
+                ),
+              ),
+              const SizedBox(height: 14),
+              AppTextField(
+                label: 'Тип · необов’язково',
+                hint: 'Наприклад, Город',
+                controller: _typeController,
+              ),
+              const SizedBox(height: 14),
+              AppTextField(
+                label: 'Площа, м² · необов’язково',
+                hint: 'Наприклад, 12',
+                controller: _areaController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                validator: _validateArea,
+              ),
+              const SizedBox(height: 14),
+              AppTextField(
+                label: 'Опис · необов’язково',
+                hint: 'Особливості вашої ділянки',
+                controller: _descriptionController,
+                maxLines: 3,
+                textInputAction: TextInputAction.done,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 20),
         PrimaryButton(

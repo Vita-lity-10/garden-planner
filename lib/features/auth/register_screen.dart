@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_analytics/firebase_analytics.dart';
-
+import 'package:provider/provider.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/navigation/tab_navigation.dart';
@@ -14,10 +13,10 @@ import '../../core/widgets/info_banner.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
-import '../../data/garden_store.dart';
-import '../../data/repositories/auth_repository.dart';
+import '../../providers/auth_provider.dart';
 
-/// Екран реєстрації (FR-01): Firebase Auth + валідація через Form.
+
+/// Екран реєстрації (FR-01): Form + AuthProvider.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -31,8 +30,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
-  bool _isLoading = false;
-  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<AuthProvider>().resetError();
+  }
 
   @override
   void dispose() {
@@ -44,37 +47,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _onRegisterPressed() async {
-    if (_isLoading) return;
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-    try {
-      await authRepository.signUp(
-        email: _emailController.text,
-        password: _passwordController.text,
-        name: _nameController.text,
-      );
-      await FirebaseAnalytics.instance.logSignUp(signUpMethod: 'email');
-      GardenStore.instance.startNewAccount(
-        _nameController.text.trim(),
-        _emailController.text.trim(),
-      );
-      TabNavigation.reset();
-      if (!mounted) return;
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil(AppRoutes.main, (route) => false);
-    } on AuthException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    final ok = await context.read<AuthProvider>().signUp(
+          name: _nameController.text,
+          email: _emailController.text,
+          password: _passwordController.text,
+        );
+    if (!ok || !mounted) return;
+
+    TabNavigation.reset();
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(AppRoutes.main, (route) => false);
   }
 
   @override
   Widget build(BuildContext context) {
+    // Consumer перебудовує лише свій фрагмент (банер і кнопку), а не весь екран.
     return AppScaffold(
       children: [
         const PageHeader(title: 'Ваш сад починається тут'),
@@ -129,14 +118,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ],
           ),
         ),
-        if (_error != null) ...[
-          const SizedBox(height: 14),
-          InfoBanner(type: BannerType.error, message: _error!),
-        ],
-        const SizedBox(height: 20),
-        PrimaryButton(
-          text: _isLoading ? 'Зачекайте…' : 'Зареєструватися',
-          onPressed: _isLoading ? null : _onRegisterPressed,
+        Consumer<AuthProvider>(
+          builder: (context, auth, _) => Column(
+            children: [
+              if (auth.error != null) ...[
+                const SizedBox(height: 14),
+                InfoBanner(type: BannerType.error, message: auth.error!),
+              ],
+              const SizedBox(height: 20),
+              PrimaryButton(
+                text: auth.isLoading ? 'Зачекайте…' : 'Зареєструватися',
+                onPressed: auth.isLoading ? null : _onRegisterPressed,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         SecondaryButton(

@@ -10,6 +10,7 @@ import '../../core/widgets/secondary_button.dart';
 import '../../core/widgets/section_title.dart';
 import '../../data/garden_store.dart';
 import 'task_list_item.dart';
+import 'package:provider/provider.dart';
 
 /// Історія виконаних робіт (FR-33) або історія догляду за рослиною (FR-25).
 class HistoryScreen extends StatelessWidget {
@@ -19,11 +20,8 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = GardenStore.instance;
-
-    return ListenableBuilder(
-      listenable: store,
-      builder: (context, _) {
+   return Consumer<GardenStore>(
+     builder: (context, store, _) {
         final done = store.doneTasks
             .where((task) => plantId == null || task.plantId == plantId)
             .toList();

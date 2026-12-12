@@ -14,7 +14,8 @@ import '../../models/plot.dart';
 import '../plots/plot_form_screen.dart';
 import 'plant_detail_screen.dart';
 import 'plant_form_screen.dart';
-
+import 'package:provider/provider.dart';
+import '../../core/widgets/async_states.dart';
 /// Список рослин (FR-20), згрупований за ділянками, з фільтром.
 class PlantsScreen extends StatefulWidget {
   const PlantsScreen({super.key});
@@ -24,7 +25,7 @@ class PlantsScreen extends StatefulWidget {
 }
 
 class _PlantsScreenState extends State<PlantsScreen> {
-  final _store = GardenStore.instance;
+  GardenStore get _store => context.read<GardenStore>();
   String? _plotId; // null — «Всі ділянки»
 
   String _subtitle() {
@@ -48,9 +49,18 @@ class _PlantsScreenState extends State<PlantsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _store,
-      builder: (context, _) {
+    return Consumer<GardenStore>(
+       builder: (context, store, _) {
+                if (store.isLoading) {
+          return AppScaffold(children: const [LoadingView()]);
+        }
+        if (store.loadError != null) {
+          return AppScaffold(
+            children: [
+              ErrorView(message: store.loadError!, onRetry: store.loadData),
+            ],
+          );
+        }
         // Якщо вибрану ділянку видалили, повертаємось до «Всі ділянки».
         if (_plotId != null && _store.plotById(_plotId!) == null) {
           _plotId = null;

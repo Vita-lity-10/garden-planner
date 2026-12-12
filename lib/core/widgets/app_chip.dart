@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Невелика кнопка-фільтр (чіп).
-/// soft = false: вибраний чіп темно-зелений (фільтри завдань);
-/// soft = true: вибраний чіп рожевий (фільтр ділянок у рослинах).
+/// Невелика кнопка-фільтр (чіп)
+/// soft = false: вибраний чіп темно-зелений /фільтри завдань
+/// soft = true: вибраний чіп рожевий /фільтр ділянок у рослинах
+
 class AppChip extends StatelessWidget {
   const AppChip({
     super.key,
@@ -37,8 +38,8 @@ class AppChip extends StatelessWidget {
 
     return Material(
       color: background,
-      shape: StadiumBorder(side: BorderSide(color: border)),
-      clipBehavior: Clip.antiAlias,
+      shape: StadiumBorder(side: BorderSide(color: border)),  // заокруглює лівий і правий бік у півкола - робить пілюлю
+      clipBehavior: Clip.antiAlias, //обрізає дочірні елементи по контуру і згладжує краї
       child: InkWell(
         onTap: onTap,
         child: Padding(

@@ -17,6 +17,8 @@ import 'history_screen.dart';
 import 'task_filter.dart';
 import 'task_form_screen.dart';
 import 'task_list_item.dart';
+import 'package:provider/provider.dart';
+import '../../core/widgets/async_states.dart';
 
 /// Список завдань (FR-26) із фільтрами (FR-27).
 /// Може відкриватися одразу відфільтрованим: за категорією, ділянкою чи рослиною.
@@ -37,7 +39,7 @@ class TasksScreen extends StatefulWidget {
 }
 
 class _TasksScreenState extends State<TasksScreen> {
-  final _store = GardenStore.instance;
+  GardenStore get _store => context.read<GardenStore>();
 
   late TaskFilter _filter = widget.initialFilter;
   late String? _plotId = widget.plotId;
@@ -167,9 +169,18 @@ class _TasksScreenState extends State<TasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _store,
-      builder: (context, _) {
+    return Consumer<GardenStore>(
+      builder: (context, store, _) {
+       if (store.isLoading) {
+          return AppScaffold(children: const [LoadingView()]);
+        }
+        if (store.loadError != null) {
+          return AppScaffold(
+            children: [
+              ErrorView(message: store.loadError!, onRetry: store.loadData),
+            ],
+          );
+        }
         // Якщо вибрану ділянку видалили, прибираємо фільтр.
         if (_plotId != null && _store.plotById(_plotId!) == null) {
           _plotId = null;

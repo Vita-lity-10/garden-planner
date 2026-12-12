@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/navigation/tab_navigation.dart';
@@ -13,11 +13,10 @@ import '../../core/widgets/info_banner.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
-import '../../data/repositories/auth_repository.dart';
-import '../../data/user_sync.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/settings_provider.dart';
 
-
-/// Екран входу (FR-02): вхід через Firebase Auth (email + пароль).
+/// Екран входу (FR-02): стан керується через AuthProvider.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -29,8 +28,17 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _isLoading = false;
-  String? _error;
+  bool _remember = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // read() у initState дозволений: він не підписується на зміни.
+    final settings = context.read<SettingsProvider>();
+    _remember = settings.rememberEmail;
+    _emailController.text = settings.lastEmail ?? '';
+    context.read<AuthProvider>().resetError();
+  }
 
   @override
   void dispose() {
@@ -40,32 +48,31 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _onLoginPressed() async {
-    if (_isLoading) return; // захист від повторного натискання
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-    try {
-      await authRepository.signIn(
-        email: _emailController.text,
-        password: _passwordController.text,
-      );
-      await FirebaseAnalytics.instance.logLogin(loginMethod: 'email');
-      applyUserToStore(authRepository.currentUser!);
-      TabNavigation.reset();
-      if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed(AppRoutes.main);
-    } on AuthException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    final auth = context.read<AuthProvider>();
+    final settings = context.read<SettingsProvider>();
+
+    final ok = await auth.signIn(
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
+    if (!ok || !mounted) return;
+
+    await settings.saveEmail(
+      remember: _remember,
+      email: _emailController.text.trim(),
+    );
+    TabNavigation.reset();
+    if (!mounted) return;
+    Navigator.of(context).pushReplacementNamed(AppRoutes.main);
   }
 
   @override
   Widget build(BuildContext context) {
+    // watch() підписує екран: при notifyListeners() build виконається знову.
+    final auth = context.watch<AuthProvider>();
+
     return AppScaffold(
       children: [
         const PageHeader(title: 'Раді бачити вас знову'),
@@ -104,14 +111,21 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
         ),
-        if (_error != null) ...[
-          const SizedBox(height: 14),
-          InfoBanner(type: BannerType.error, message: _error!),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: const Text('Запам’ятати пошту'),
+          value: _remember,
+          onChanged: (v) => setState(() => _remember = v ?? false),
+        ),
+        if (auth.error != null) ...[
+          const SizedBox(height: 6),
+          InfoBanner(type: BannerType.error, message: auth.error!),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
         PrimaryButton(
-          text: _isLoading ? 'Зачекайте…' : 'Увійти',
-          onPressed: _isLoading ? null : _onLoginPressed,
+          text: auth.isLoading ? 'Зачекайте…' : 'Увійти',
+          onPressed: auth.isLoading ? null : _onLoginPressed,
         ),
         const SizedBox(height: 12),
         SecondaryButton(

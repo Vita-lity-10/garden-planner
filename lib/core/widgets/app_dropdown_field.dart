@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Випадаючий список зі стилем, як у текстових полів.
+/// Випадаючий список 
 class AppDropdownField<T> extends StatelessWidget {
   const AppDropdownField({
     super.key,
@@ -22,7 +22,7 @@ class AppDropdownField<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,  // вирівнювання по лівому краю
       children: [
         Text(
           label,
@@ -34,14 +34,14 @@ class AppDropdownField<T> extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Container(
-          width: double.infinity,
+          width: double.infinity,  // розтягує на всю ширину батьківського
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border),
           ),
-          child: DropdownButtonHideUnderline(
+          child: DropdownButtonHideUnderline(  // прибирає стандартну лінію
             child: DropdownButton<T>(
               value: value,
               isExpanded: true,

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Картинка із закругленими кутами.
-/// Якщо файл не знайдено, показує зелену заглушку зі значком.
+/// Картинка із закругленими кутами
+/// зелена заглушка
 class AppImage extends StatelessWidget {
   const AppImage({
     super.key,
@@ -26,8 +26,8 @@ class AppImage extends StatelessWidget {
         asset,
         width: double.infinity,
         height: height,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => Container(
+        fit: BoxFit.cover,    // масштабує зображення під параметри вище
+        errorBuilder: (context, error, stackTrace) => Container(   // заглушка
           width: double.infinity,
           height: height,
           color: AppColors.greenLight,
