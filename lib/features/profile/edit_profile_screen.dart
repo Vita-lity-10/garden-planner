@@ -8,6 +8,8 @@ import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../data/garden_store.dart';
+import '../../core/utils/validators.dart';
+import '../../data/repositories/auth_repository.dart';
 
 /// Редагування імені (FR-08). Пошта показується лише для перегляду.
 class EditProfileScreen extends StatefulWidget {
@@ -31,21 +33,32 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  void _onSavePressed() {
+ final _formKey = GlobalKey<FormState>();
+bool _isSaving = false;
+
+Future<void> _onSavePressed() async {
+  if (_isSaving) return;
+  if (!_formKey.currentState!.validate()) return;
+  setState(() => _isSaving = true);
+  final messenger = ScaffoldMessenger.of(context);
+  try {
     final name = _nameController.text.trim();
-    if (name.isNotEmpty) {
-      _store.userName = name;
-      _store.refresh();
-    }
-    final messenger = ScaffoldMessenger.of(context);
+    await authRepository.updateName(name);
+    _store.userName = name;
+    _store.refresh();
+    if (!mounted) return;
     Navigator.of(context).pop();
     messenger.showSnackBar(const SnackBar(content: Text('Профіль оновлено')));
+  } on AuthException catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+  } finally {
+    if (mounted) setState(() => _isSaving = false);
   }
+}
 
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      currentTab: 4,
       children: [
         const PageHeader(title: 'Редагувати профіль'),
         Align(
@@ -57,8 +70,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           'Оновіть ім’я, яке бачите у своєму садовому щоденнику.',
           style: TextStyle(fontSize: 14, color: AppColors.textMuted),
         ),
-        const SizedBox(height: 16),
-        AppTextField(label: 'Ім’я *', controller: _nameController),
+        const SizedBox(height: 16),Form(key: _formKey, child:
+        AppTextField(label: 'Ім’я *', controller: _nameController, validator: Validators.name)),
         const SizedBox(height: 14),
         AppTextField(
           label: 'Електронна пошта',
@@ -68,7 +81,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           helper: 'Пошта облікового запису · лише для перегляду.',
         ),
         const SizedBox(height: 20),
-        PrimaryButton(text: 'Зберегти', onPressed: _onSavePressed),
+        PrimaryButton(text: _isSaving ? 'Зберігаємо…' : 'Зберегти', onPressed: _isSaving ? null : _onSavePressed),
         const SizedBox(height: 12),
         SecondaryButton(
           text: 'Скасувати',

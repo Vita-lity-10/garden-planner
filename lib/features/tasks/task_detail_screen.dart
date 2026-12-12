@@ -99,7 +99,6 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             task.plantId == null ? null : _store.plantById(task.plantId!);
 
         return AppScaffold(
-          currentTab: 3,
           children: [
             PageHeader(title: task.title),
             if (_banner != null) ...[

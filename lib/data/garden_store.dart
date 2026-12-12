@@ -18,7 +18,8 @@ class GardenStore extends ChangeNotifier {
   String userName = 'Марія Коваль';
   String greetingName = 'Маріє';
   String userEmail = 'mariia.koval@example.com';
-  bool hasPhoto = true;
+  String? photoUrl; // HTTPS-посилання на фото профілю (null = немає фото)
+  bool get hasPhoto => photoUrl != null;
   bool showWelcome = false; // банер після реєстрації
   bool? notificationsAllowed; // null — ще не питали
 
@@ -163,7 +164,7 @@ class GardenStore extends ChangeNotifier {
     userName = cleanName;
     greetingName = cleanName.split(' ').first;
     userEmail = email.trim().isEmpty ? 'new.user@example.com' : email.trim();
-    hasPhoto = false;
+    photoUrl = null;
     showWelcome = true;
     plots.clear();
     plants.clear();
@@ -176,7 +177,7 @@ class GardenStore extends ChangeNotifier {
     userName = 'Марія Коваль';
     greetingName = 'Маріє';
     userEmail = 'mariia.koval@example.com';
-    hasPhoto = true;
+    photoUrl = null;
     showWelcome = false;
 
     plots

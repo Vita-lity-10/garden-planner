@@ -63,7 +63,6 @@ class PlotDetailScreen extends StatelessWidget {
         final plants = store.plantsOfPlot(plot.id);
 
         return AppScaffold(
-          currentTab: 1,
           children: [
             PageHeader(title: plot.name),
             PlantPreviewStrip(plants: plants),

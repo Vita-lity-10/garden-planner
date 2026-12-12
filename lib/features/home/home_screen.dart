@@ -36,7 +36,6 @@ class HomeScreen extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         return AppScaffold(
-          currentTab: 0,
           children: store.plots.isEmpty
               ? _buildFirstRun(context, store)
               : _buildNormal(context, store),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/routes/app_routes.dart';
+import '../../core/navigation/tab_navigation.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/app_scaffold.dart';
@@ -41,7 +41,6 @@ class HistoryScreen extends StatelessWidget {
         }
 
         return AppScaffold(
-          currentTab: 3,
           children: [
             PageHeader(
               title: plantId == null ? 'Історія робіт' : 'Історія догляду',
@@ -63,11 +62,18 @@ class HistoryScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             SecondaryButton(
-              text: 'Повернутися до завдань',
-              onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
-                AppRoutes.tasks,
-                (route) => false,
-              ),
+              text: plantId == null
+                  ? 'Повернутися до завдань'
+                  : 'Повернутися до рослини',
+              onPressed: () {
+                if (plantId != null) {
+                  Navigator.of(context).pop();
+                } else {
+                  // Закриваємо екрани розділу й відкриваємо розділ «Завдання».
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                  TabNavigation.goTo(AppTabs.tasks);
+                }
+              },
             ),
           ],
         );

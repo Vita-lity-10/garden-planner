@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Усі кольори застосунку. Змінюємо тут — міняється скрізь.
 class AppColors {
   AppColors._();
 

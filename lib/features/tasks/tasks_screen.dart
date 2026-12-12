@@ -177,7 +177,6 @@ class _TasksScreenState extends State<TasksScreen> {
 
         if (_store.plots.isEmpty) {
           return AppScaffold(
-            currentTab: 3,
             children: [
               const PageHeader(title: 'Завдання саду'),
               EmptyState(
@@ -207,7 +206,6 @@ class _TasksScreenState extends State<TasksScreen> {
         final noFilters = _filter == TaskFilter.all && _plotId == null;
 
         return AppScaffold(
-          currentTab: 3,
           children: [
             PageHeader(title: _title, subtitle: _subtitle),
             Wrap(

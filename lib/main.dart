@@ -3,21 +3,45 @@ import 'package:flutter/material.dart';
 import 'core/routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/phone_frame.dart';
+import 'data/repositories/auth_repository.dart';
+import 'data/user_sync.dart';
 import 'features/auth/forgot_password_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
-import 'features/home/home_screen.dart';
-import 'features/plants/plants_screen.dart';
-import 'features/plots/plots_screen.dart';
-import 'features/profile/profile_screen.dart';
-import 'features/tasks/tasks_screen.dart';
+import 'features/main/main_shell.dart';
 
-void main() {
-  runApp(const GardenPlannerApp());
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'dart:ui';
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
+
+  // Відновлення сеансу: якщо користувач уже входив, одразу відкриваємо головний екран.
+  final user = authRepository.currentUser;
+  if (user != null) 
+    applyUserToStore(user);
+
+  runApp(GardenPlannerApp(
+    startRoute: user != null ? AppRoutes.main : AppRoutes.login,
+  ));
 }
 
 class GardenPlannerApp extends StatelessWidget {
-  const GardenPlannerApp({super.key});
+  const GardenPlannerApp({super.key, required this.startRoute});
+
+  final String startRoute;
 
   @override
   Widget build(BuildContext context) {
@@ -25,19 +49,17 @@ class GardenPlannerApp extends StatelessWidget {
       title: 'Garden Planner',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      // На комп’ютері або в браузері показуємо застосунок у «вікні телефона».
       builder: (context, child) => PhoneFrame(child: child!),
-      initialRoute: AppRoutes.login,
+      initialRoute: startRoute,
       routes: {
         AppRoutes.login: (_) => const LoginScreen(),
         AppRoutes.register: (_) => const RegisterScreen(),
         AppRoutes.forgotPassword: (_) => const ForgotPasswordScreen(),
-        AppRoutes.home: (_) => const HomeScreen(),
-        AppRoutes.plots: (_) => const PlotsScreen(),
-        AppRoutes.plants: (_) => const PlantsScreen(),
-        AppRoutes.tasks: (_) => const TasksScreen(),
-        AppRoutes.profile: (_) => const ProfileScreen(),
+        AppRoutes.main: (_) => const MainShell(),
       },
+      navigatorObservers: [
+        FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
+      ],
     );
   }
 }

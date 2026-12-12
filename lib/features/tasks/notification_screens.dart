@@ -60,7 +60,6 @@ class NotificationDeniedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      currentTab: 3,
       children: [
         const PageHeader(title: 'Сповіщення вимкнено'),
         const InfoBanner(

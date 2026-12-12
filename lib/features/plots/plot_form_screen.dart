@@ -83,7 +83,6 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      currentTab: 1,
       children: [
         PageHeader(
           title: _isEdit ? 'Редагувати ділянку' : 'Нова ділянка',

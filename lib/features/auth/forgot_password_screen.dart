@@ -6,9 +6,11 @@ import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
+import '../../core/utils/validators.dart';
+import '../../core/widgets/info_banner.dart';
+import '../../data/repositories/auth_repository.dart';
 
-/// Відновлення пароля (FR-05). Один екран із двома станами:
-/// форма та повідомлення «Запит прийнято».
+
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -16,8 +18,36 @@ class ForgotPasswordScreen extends StatefulWidget {
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  bool _isRequestSent = false;
+  class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+    bool _isRequestSent = false;
+
+    final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  bool _isLoading = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onSendPressed() async {
+    if (_isLoading) return;
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      await authRepository.sendPasswordReset(email: _emailController.text);
+      if (mounted) setState(() => _isRequestSent = true);
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   Widget _bigIcon(IconData icon) {
     return Center(
@@ -52,16 +82,25 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         style: TextStyle(color: AppColors.textMuted, fontSize: 14),
       ),
       const SizedBox(height: 28),
-      const AppTextField(
-        label: 'Електронна пошта *',
-        hint: 'name@example.com',
-        keyboardType: TextInputType.emailAddress,
-        textInputAction: TextInputAction.done,
+     Form(
+        key: _formKey,
+        child: AppTextField(
+          label: 'Електронна пошта *',
+          hint: 'name@example.com',
+          controller: _emailController,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.done,
+          validator: Validators.email,
+        ),
       ),
+      if (_error != null) ...[
+        const SizedBox(height: 14),
+        InfoBanner(type: BannerType.error, message: _error!),
+      ],
       const SizedBox(height: 16),
       PrimaryButton(
-        text: 'Надіслати інструкцію',
-        onPressed: () => setState(() => _isRequestSent = true),
+        text: _isLoading ? 'Надсилаємо…' : 'Надіслати інструкцію',
+        onPressed: _isLoading ? null : _onSendPressed,
       ),
       const SizedBox(height: 12),
       SecondaryButton(

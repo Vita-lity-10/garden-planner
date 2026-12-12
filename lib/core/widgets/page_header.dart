@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
+import '../constants/app_icons.dart';
+
 /// Верх екрана: назва застосунку, заголовок із засічками, підзаголовок.
 class PageHeader extends StatelessWidget {
   const PageHeader({super.key, required this.title, this.subtitle});
@@ -16,9 +18,9 @@ class PageHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.spa_outlined, size: 16, color: AppColors.error),
+              ImageIcon(AppIcons.plants, size: 16, color: AppColors.error),
               SizedBox(width: 8),
               Text(
                 'GARDEN PLANNER',

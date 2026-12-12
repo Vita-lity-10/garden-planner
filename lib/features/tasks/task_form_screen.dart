@@ -223,7 +223,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     }
 
     return AppScaffold(
-      currentTab: 3,
       children: [
         PageHeader(
           title: _isEdit ? 'Редагувати завдання' : 'Нове завдання',

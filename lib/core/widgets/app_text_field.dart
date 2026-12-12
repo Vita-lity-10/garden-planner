@@ -17,6 +17,7 @@ class AppTextField extends StatefulWidget {
     this.readOnly = false,
     this.maxLines = 1,
     this.suffixIcon,
+    this.validator,
   });
 
   final String label;
@@ -29,6 +30,7 @@ class AppTextField extends StatefulWidget {
   final bool readOnly;
   final int maxLines;
   final Widget? suffixIcon;
+  final String? Function(String?)? validator;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -71,8 +73,9 @@ class _AppTextFieldState extends State<AppTextField> {
           ),
         ),
         const SizedBox(height: 6),
-        TextField(
+        TextFormField(
           controller: widget.controller,
+          validator: widget.validator,
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           readOnly: widget.readOnly,
@@ -89,6 +92,8 @@ class _AppTextFieldState extends State<AppTextField> {
             border: _border(AppColors.border),
             enabledBorder: _border(AppColors.border),
             focusedBorder: _border(AppColors.primary, width: 2),
+            errorBorder: _border(AppColors.error),
+            focusedErrorBorder: _border(AppColors.error, width: 2),
             suffixIcon: suffix,
           ),
         ),

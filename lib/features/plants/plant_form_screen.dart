@@ -111,7 +111,6 @@ class _PlantFormScreenState extends State<PlantFormScreen> {
     final newPlotName = _store.plotById(_plotId!)?.name ?? '';
 
     return AppScaffold(
-      currentTab: 2,
       children: [
         PageHeader(
           title: _isEdit ? 'Редагувати рослину' : 'Нова рослина',

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Єдина тема застосунку (Material Design 3).
+/// Material Design 3
 class AppTheme {
   AppTheme._();
 
@@ -15,11 +15,28 @@ class AppTheme {
         error: AppColors.error,
       ),
       scaffoldBackgroundColor: AppColors.background,
-      navigationBarTheme: const NavigationBarThemeData(
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
         backgroundColor: AppColors.greenLight,
         indicatorColor: AppColors.errorLight,
+        indicatorShape: const StadiumBorder(),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 24,
+            color: isSelected ? AppColors.error : AppColors.textDark,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 11,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected ? AppColors.error : AppColors.textDark,
+          );
+        }),
       ),
-      // Заголовки з засічками, як на макетах.
+    
       textTheme: const TextTheme(
         headlineMedium: TextStyle(
           fontFamily: 'serif',

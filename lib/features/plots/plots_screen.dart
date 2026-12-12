@@ -39,7 +39,6 @@ class PlotsScreen extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         return AppScaffold(
-          currentTab: 1,
           children: [
             PageHeader(title: 'Мої ділянки', subtitle: _subtitle(store)),
             if (store.plots.isEmpty)

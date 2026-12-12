@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "721830228680",
+    "project_id": "garden-planner-4f9d4",
+    "storage_bucket": "garden-planner-4f9d4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:721830228680:android:5e94ec721e232d905e2bfd",
+        "android_client_info": {
+          "package_name": "com.example.gardenwork_planner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbNt25dp2TdCNhPt8gjPOR0eUSujNQGvw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

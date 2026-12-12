@@ -74,7 +74,6 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
         final nextTask = _store.nextOpenTaskOfPlant(plant.id);
 
         return AppScaffold(
-          currentTab: 2,
           children: [
             PageHeader(title: plant.name),
             if (_banner != null) ...[

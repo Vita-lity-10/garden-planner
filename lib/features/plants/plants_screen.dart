@@ -61,7 +61,6 @@ class _PlantsScreenState extends State<PlantsScreen> {
             : _store.plots.where((plot) => plot.id == _plotId).toList();
 
         return AppScaffold(
-          currentTab: 2,
           children: [
             PageHeader(title: 'Мої рослини', subtitle: _subtitle()),
             if (_store.plots.isEmpty)

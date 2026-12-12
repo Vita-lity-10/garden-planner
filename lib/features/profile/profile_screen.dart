@@ -11,6 +11,7 @@ import '../../data/garden_store.dart';
 import 'change_password_screen.dart';
 import 'edit_profile_screen.dart';
 import 'photo_screen.dart';
+import '../../data/repositories/auth_repository.dart';
 
 /// Профіль користувача (FR-07) із діями керування обліковим записом.
 class ProfileScreen extends StatelessWidget {
@@ -26,8 +27,10 @@ class ProfileScreen extends StatelessWidget {
     );
 
     // Після await перевіряємо, що екран ще існує.
-    if (confirmed && context.mounted) {
-      Navigator.of(context)
+   if (confirmed && context.mounted) {
+      await authRepository.signOut();
+      if (!context.mounted) return;
+      Navigator.of(context, rootNavigator: true)
           .pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
     }
   }
@@ -44,7 +47,6 @@ class ProfileScreen extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         return AppScaffold(
-          currentTab: 4,
           children: [
             const PageHeader(title: 'Мій профіль'),
             Container(
