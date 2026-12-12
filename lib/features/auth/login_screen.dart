@@ -15,6 +15,7 @@ import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/settings_provider.dart';
+import '../../providers/profile_provider.dart';
 
 /// Екран входу (FR-02): стан керується через AuthProvider.
 class LoginScreen extends StatefulWidget {
@@ -58,6 +59,8 @@ class _LoginScreenState extends State<LoginScreen> {
       password: _passwordController.text,
     );
     if (!ok || !mounted) return;
+    
+    context.read<ProfileProvider>().load();
 
     await settings.saveEmail(
       remember: _remember,

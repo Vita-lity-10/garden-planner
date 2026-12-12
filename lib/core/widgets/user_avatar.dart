@@ -1,15 +1,12 @@
-
 import 'package:flutter/material.dart';
 
-import '/data/garden_store.dart';
 import '../theme/app_colors.dart';
 
 /// Круглий аватар користувача. Без фото показує стандартний значок.
-/// Фото беремо з GardenStore.photoUrl (HTTPS-посилання).
 class UserAvatar extends StatelessWidget {
-  const UserAvatar({super.key, required this.hasPhoto, this.size = 80});
+  const UserAvatar({super.key, this.photoUrl, this.size = 80});
 
-  final bool hasPhoto;
+  final String? photoUrl;
   final double size;
 
   Widget _defaultAvatar() {
@@ -21,8 +18,7 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final url = GardenStore.instance.photoUrl;
-
+    final url = photoUrl;
     return Container(
       width: size,
       height: size,
@@ -31,7 +27,7 @@ class UserAvatar extends StatelessWidget {
         border: Border.all(color: AppColors.textDark),
       ),
       child: ClipOval(
-        child: (hasPhoto && url != null)
+        child: url != null
             ? Image.network(
                 url,
                 fit: BoxFit.cover,

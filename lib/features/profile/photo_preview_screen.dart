@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_scaffold.dart';
+import '../../core/widgets/info_banner.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
-import '../../data/garden_store.dart';
-import '../../data/repositories/auth_repository.dart';
+import '../../providers/profile_provider.dart';
 
 /// Вибір фото профілю (FR-10) із набору готових зображень (HTTPS-посилання).
 class PhotoPreviewScreen extends StatefulWidget {
@@ -28,28 +29,24 @@ class PhotoPreviewScreen extends StatefulWidget {
 
 class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
   String? _selected;
-  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<ProfileProvider>().resetError();
+  }
 
   Future<void> _onConfirmPressed() async {
-    if (_selected == null || _isSaving) return;
-    setState(() => _isSaving = true);
+    if (_selected == null) return;
     final messenger = ScaffoldMessenger.of(context);
-    try {
-      await authRepository.updatePhotoUrl(_selected);
-      final store = GardenStore.instance;
-      store.photoUrl = _selected;
-      store.refresh();
-      if (!mounted) return;
-      // Повертаємося до першого екрана (це розділ «Профіль»).
-      Navigator.of(context).popUntil((route) => route.isFirst);
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Фото профілю оновлено')),
-      );
-    } on AuthException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
-    } finally {
-      if (mounted) setState(() => _isSaving = false);
-    }
+    final ok = await context.read<ProfileProvider>().updatePhoto(_selected);
+    if (!ok || !mounted) return;
+
+    // Повертаємося до першого екрана (це розділ «Профіль»).
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Фото профілю оновлено')),
+    );
   }
 
   Widget _preview() {
@@ -112,6 +109,8 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final profile = context.watch<ProfileProvider>();
+
     return AppScaffold(
       children: [
         const PageHeader(title: 'Фото профілю'),
@@ -129,10 +128,16 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
             for (final url in PhotoPreviewScreen.presetUrls) _option(url),
           ],
         ),
+        if (profile.error != null) ...[
+          const SizedBox(height: 14),
+          InfoBanner(type: BannerType.error, message: profile.error!),
+        ],
         const SizedBox(height: 20),
         PrimaryButton(
-          text: _isSaving ? 'Зберігаємо…' : 'Підтвердити й зберегти фото',
-          onPressed: (_selected == null || _isSaving) ? null : _onConfirmPressed,
+          text: profile.isLoading ? 'Зберігаємо…' : 'Підтвердити й зберегти фото',
+          onPressed: (_selected == null || profile.isLoading)
+              ? null
+              : _onConfirmPressed,
         ),
         const SizedBox(height: 12),
         SecondaryButton(

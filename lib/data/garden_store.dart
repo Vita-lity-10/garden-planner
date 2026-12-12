@@ -8,19 +8,10 @@ import '../models/plot.dart';
 /// Екрани «слухають» його і перемальовуються, коли дані змінюються.
 /// Пізніше цей клас замінимо на роботу з базою даних.
 class GardenStore extends ChangeNotifier {
-  GardenStore._() {
-    loadDemoData();
-  }
-
+  GardenStore._();
   static final GardenStore instance = GardenStore._();
 
-  // ---- Користувач ----
-  String userName = 'Марія Коваль';
-  String greetingName = 'Маріє';
-  String userEmail = 'mariia.koval@example.com';
-  String? photoUrl; // HTTPS-посилання на фото профілю (null = немає фото)
-  bool get hasPhoto => photoUrl != null;
-  bool showWelcome = false; // банер після реєстрації
+  // ---- Налаштування ----
   bool? notificationsAllowed; // null — ще не питали
 
 
@@ -230,29 +221,15 @@ class GardenStore extends ChangeNotifier {
 
   // ---- Облікові записи (заглушки) ----
   /// Новий акаунт: порожній сад.
-  void startNewAccount(String name, String email) {
-    final cleanName = name.trim().isEmpty ? 'Новий користувач' : name.trim();
-    userName = cleanName;
-    greetingName = cleanName.split(' ').first;
-    userEmail = email.trim().isEmpty ? 'new.user@example.com' : email.trim();
-    photoUrl = null;
-    showWelcome = true;
+  void startNewAccount() {
     plots.clear();
     plants.clear();
     tasks.clear();
+    isLoading = false;
+    loadError = null;
     notifyListeners();
   }
 
-  /// Існуючий акаунт: демонстраційні дані з макетів.
-  void loadDemoData() {
-    userName = 'Марія Коваль';
-    greetingName = 'Маріє';
-    userEmail = 'mariia.koval@example.com';
-    photoUrl = null;
-    showWelcome = false;
-    _fillDemoGarden();
-    notifyListeners();
-  }
 
 
   void _fillDemoGarden() {

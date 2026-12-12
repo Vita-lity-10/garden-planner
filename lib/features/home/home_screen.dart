@@ -17,6 +17,7 @@ import '../tasks/task_list_item.dart';
 import '../tasks/tasks_screen.dart';
 import 'package:provider/provider.dart';
 import '../../core/widgets/async_states.dart';
+import '../../providers/profile_provider.dart';
 
 
 class HomeScreen extends StatelessWidget {
@@ -31,6 +32,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final profile = context.watch<ProfileProvider>();
     return Consumer<GardenStore>(
       builder: (context, store, _) {
         if (store.isLoading) {
@@ -45,32 +47,32 @@ class HomeScreen extends StatelessWidget {
         }
         return AppScaffold(
           children: store.plots.isEmpty
-              ? _buildFirstRun(context, store)
-              : _buildNormal(context, store),
+              ? _buildFirstRun(context, store, profile)
+              : _buildNormal(context, store, profile),
         );
       },
     );
   }
 
   /// Стан нового користувача: ще немає ділянок (виняток E1 з FR-13).
-  List<Widget> _buildFirstRun(BuildContext context, GardenStore store) {
+  List<Widget> _buildFirstRun(BuildContext context, GardenStore store, ProfileProvider profile) {
     return [
       PageHeader(
-        title: 'Вітаємо, ${store.greetingName}',
+        title: 'Вітаємо, ${profile.greetingName}',
         subtitle: 'Ваш новий садовий щоденник',
       ),
-      if (store.showWelcome) ...[
+      if (profile.showWelcome) ...[
         InfoBanner(
-          message: 'Обліковий запис створено. Ви увійшли як ${store.userName}.',
+          message: 'Обліковий запис створено. Ви увійшли як ${profile.name}.',
         ),
         const SizedBox(height: 16),
       ],
       Row(
         children: [
-          UserAvatar(hasPhoto: store.hasPhoto, size: 40),
+          UserAvatar(photoUrl: profile.photoUrl, size: 40),
           const SizedBox(width: 12),
           Text(
-            store.userEmail,
+            profile.email,
             style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
           ),
         ],
@@ -110,13 +112,13 @@ class HomeScreen extends StatelessWidget {
     ];
   }
 
-  List<Widget> _buildNormal(BuildContext context, GardenStore store) {
+  List<Widget> _buildNormal(BuildContext context, GardenStore store, ProfileProvider profile) {
     final today = store.todayTasks;
     final overdue = store.overdueTasks;
 
     return [
       PageHeader(
-        title: '$_greeting, ${store.greetingName}',
+        title: '$_greeting, ${profile.greetingName}',
         subtitle: Fmt.longDate(DateTime.now()),
       ),
       Row(

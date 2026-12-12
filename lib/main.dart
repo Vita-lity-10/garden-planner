@@ -12,7 +12,6 @@ import 'core/widgets/phone_frame.dart';
 import 'data/garden_store.dart';
 import 'data/local/settings_storage.dart';
 import 'data/repositories/auth_repository.dart';
-import 'data/user_sync.dart';
 import 'features/auth/forgot_password_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
@@ -20,6 +19,7 @@ import 'features/main/main_shell.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'providers/settings_provider.dart';
+import 'providers/profile_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +35,7 @@ void main() async {
 
   // Відновлення сеансу Firebase.
   final user = authRepository.currentUser;
-  if (user != null) applyUserToStore(user);
+    if (user != null) GardenStore.instance.loadData();
 
   runApp(
     // Провайдери стоять ВИЩЕ за MaterialApp, щоб їх бачили всі екрани.
@@ -43,6 +43,8 @@ void main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider(authRepository)),
         ChangeNotifierProvider(create: (_) => SettingsProvider(storage)),
+        ChangeNotifierProvider(create: (_) => ProfileProvider(authRepository)..load(),
+        ),
         // Singleton створений поза Provider, тому .value (Provider його не знищить).
         ChangeNotifierProvider.value(value: GardenStore.instance),
       ],

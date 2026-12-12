@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
@@ -9,9 +10,10 @@ import '../../core/widgets/info_banner.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
-import '../../data/repositories/auth_repository.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/profile_provider.dart';
 
-/// Заміна пароля (FR-09) через Firebase Auth.
+/// Заміна пароля (FR-09): стан керується через ProfileProvider.
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
 
@@ -24,8 +26,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final _currentController = TextEditingController();
   final _newController = TextEditingController();
   final _confirmController = TextEditingController();
-  bool _isLoading = false;
-  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<ProfileProvider>().resetError();
+  }
 
   @override
   void dispose() {
@@ -36,43 +42,42 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   }
 
   Future<void> _onSavePressed() async {
-    if (_isLoading) return;
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-    try {
-      await authRepository.changePassword(
-        currentPassword: _currentController.text,
-        newPassword: _newController.text,
-      );
-      if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
+    final profile = context.read<ProfileProvider>();
+    final auth = context.read<AuthProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+
+    final ok = await profile.changePassword(
+      currentPassword: _currentController.text,
+      newPassword: _newController.text,
+    );
+    if (!mounted) return;
+
+    if (ok) {
       Navigator.of(context).pop();
       messenger.showSnackBar(
         const SnackBar(content: Text('Пароль успішно змінено')),
       );
-    } on AuthException catch (e) {
-      if (e.requiresRecentLogin) {
-        // Потрібен повторний вхід: виходимо й відправляємо на екран входу.
-        await authRepository.signOut();
-        if (!mounted) return;
-        final messenger = ScaffoldMessenger.of(context);
-        Navigator.of(context, rootNavigator: true)
-            .pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
-        messenger.showSnackBar(SnackBar(content: Text(e.message)));
-      } else if (mounted) {
-        setState(() => _error = e.message);
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
+
+    if (profile.requiresRecentLogin) {
+      // Потрібен повторний вхід: виходимо й відправляємо на екран входу.
+      final message = profile.error ?? 'Для цієї дії потрібно увійти повторно';
+      await auth.signOut();
+      profile.clear();
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true)
+          .pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final profile = context.watch<ProfileProvider>();
+
     return AppScaffold(
       children: [
         const PageHeader(title: 'Змінити пароль'),
@@ -122,14 +127,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             ],
           ),
         ),
-        if (_error != null) ...[
+        if (profile.error != null) ...[
           const SizedBox(height: 14),
-          InfoBanner(type: BannerType.error, message: _error!),
+          InfoBanner(type: BannerType.error, message: profile.error!),
         ],
         const SizedBox(height: 20),
         PrimaryButton(
-          text: _isLoading ? 'Зберігаємо…' : 'Зберегти пароль',
-          onPressed: _isLoading ? null : _onSavePressed,
+          text: profile.isLoading ? 'Зберігаємо…' : 'Зберегти пароль',
+          onPressed: profile.isLoading ? null : _onSavePressed,
         ),
         const SizedBox(height: 12),
         SecondaryButton(

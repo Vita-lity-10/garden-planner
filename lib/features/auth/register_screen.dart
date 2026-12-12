@@ -14,6 +14,7 @@ import '../../core/widgets/page_header.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/profile_provider.dart';
 
 
 /// Екран реєстрації (FR-01): Form + AuthProvider.
@@ -55,6 +56,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
           password: _passwordController.text,
         );
     if (!ok || !mounted) return;
+    
+    context.read<ProfileProvider>().load(isNewAccount: true);
 
     TabNavigation.reset();
     Navigator.of(context)

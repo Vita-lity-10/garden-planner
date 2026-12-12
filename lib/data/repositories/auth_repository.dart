@@ -31,6 +31,7 @@ class AuthRepository {
       );
       if (name != null && name.trim().isNotEmpty) {
         await cred.user?.updateDisplayName(name.trim());
+        await cred.user?.reload();
       }
     } on FirebaseAuthException catch (e) {
       throw _mapError(e);
@@ -102,6 +103,16 @@ class AuthRepository {
     throw _mapError(e);
   }
 }
+
+
+
+  Future<void> reloadUser() async {
+    try {
+      await _auth.currentUser?.reload();
+    } on FirebaseAuthException catch (e) {
+      throw _mapError(e);
+    }
+  }
 
   AuthException _mapError(FirebaseAuthException e) {
     switch (e.code) {
